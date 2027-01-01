@@ -1,0 +1,46 @@
+# This workflow will run the generator script to build the web pages
+
+name: Python application
+
+on:
+  workflow_dispatch:
+#    push:
+#      branches: [ "main" ]inputs:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build page
+        run: |
+          git config user.name 'HUSZERL G.'
+          git config user.email 'huszerl@mit.bme.hu'
+          echo "--- Configured"
+          mkdir gen
+          pwd
+          cp static/* gen/
+          echo "--- Starting generation"
+          cd scripts
+          python street_generator.py
+          cd ..
+          echo "--- Generation finished"
+          pwd
+          ls .
+          echo "--- Date: ${{ github.event.repository.updated_at}}"
+          git add .
+          git commit -m "Updating pages on ${{ github.event.repository.updated_at }}"
+          echo "--- Committed"
+          git push --force --set-upstream origin main
+          echo "--- Pushed"
